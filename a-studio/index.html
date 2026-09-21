@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>A · Studio — Outline prototypes</title>
+<link rel="stylesheet" href="../shared.css" />
+<style>
+  .layout { grid-template-columns: 1fr 1.15fr; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; height: auto; } .wrap { height: auto; } }
+  .mod { border: 1px solid var(--line); border-radius: 14px; margin: 10px 12px; overflow: hidden; }
+  .mod-h { display:flex; align-items:center; gap:8px; padding:10px 12px; background: var(--bg2); cursor:pointer; }
+  .mod-h strong { flex:1; font-family: var(--font); }
+  .lessons { display:grid; gap:8px; padding:10px; }
+</style>
+</head>
+<body>
+  <header class="top">
+    <a class="btn btn-ghost" href="../">← All</a>
+    <div><div class="brand">A · Studio</div><div class="sub" id="product"></div></div>
+    <div class="grow"></div>
+    <div class="seg" id="mode"><button type="button" data-m="edit" class="on">Edit</button><button type="button" data-m="preview">Preview</button></div>
+    <div class="lang" id="lang"><button type="button" data-l="es">ES</button><button type="button" data-l="en" class="on">EN</button></div>
+    <button class="btn btn-primary" type="button" id="addMod">Add module</button>
+  </header>
+  <p class="note" style="margin:12px 14px 0">Select a lesson → edit title in one language at a time → click a library video to attach. No separate lesson page.</p>
+  <div class="wrap layout" id="edit">
+    <section class="panel">
+      <div class="ph"><h2>Outline</h2></div>
+      <div id="tree"></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>Lesson</h2><span class="pill" id="pill">—</span></div>
+      <div style="padding:14px;display:grid;gap:12px" id="insp"></div>
+      <div style="border-top:1px solid var(--line)">
+        <div class="ph"><h2>Library</h2><input class="search" id="q" placeholder="Search videos…" style="max-width:200px;margin-left:auto" /></div>
+        <div class="lib" id="lib"></div>
+      </div>
+    </section>
+  </div>
+  <div id="preview" hidden></div>
+<script src="../shared.js"></script>
+<script>
+const M = window.MB;
+document.getElementById('addMod').onclick = () => M.addModule();
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => M.setMode(b.dataset.m));
+document.querySelectorAll('#lang button').forEach(b => b.onclick = () => M.setLang(b.dataset.l));
+document.getElementById('q').oninput = e => { M.state.libraryQuery = e.target.value; M.renderAll(); };
+
+M.onRender(s => {
+  document.getElementById('product').textContent = s.product;
+  document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === s.mode));
+  document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === s.lang));
+  const edit = document.getElementById('edit');
+  const prev = document.getElementById('preview');
+  edit.hidden = s.mode !== 'edit';
+  prev.hidden = s.mode !== 'preview';
+  if (s.mode === 'preview') {
+    prev.innerHTML = `<div class="preview"><header><div class="sub" style="color:#aaa">Member view</div><strong>${s.product}</strong></header>${
+      s.modules.map(m => `<div style="padding:12px 14px 4px;color:#888;font-size:11px;text-transform:uppercase">${M.t(m.title)}</div>` +
+        m.lessons.map(l => { const v=M.video(l.videoId); return `<div class="item">${v?`<img src="${v.thumb}">`:'<div class="empty">+</div>'}<div><div>${M.t(l.title)}</div><div style="color:#888;font-size:12px">${v?v.duration:'No video'}</div></div></div>`; }).join('')
+      ).join('')}</div>`;
+    return;
+  }
+  document.getElementById('tree').innerHTML = s.modules.map(m => `
+    <div class="mod">
+      <div class="mod-h" data-tog="${m.id}"><span class="handle"></span><strong>${M.t(m.title)}</strong>
+        <span class="pill ${m.status==='published'?'ok':'draft'}">${m.status}</span>
+        <button class="btn btn-ghost" data-al="${m.id}" type="button">+ Lesson</button></div>
+      <div class="lessons" style="${m.open?'':'display:none'}">${m.lessons.map(l => {
+        const v=M.video(l.videoId); const on=s.selected.lessonId===l.id?'on':'';
+        return `<div class="lesson ${on}" data-sel="${m.id}:${l.id}">${v?`<img class="thumb" src="${v.thumb}">`:'<div class="empty">▶</div>'}
+          <div class="meta"><div class="title">${M.t(l.title)}</div><div class="sub">${v?v.duration+' · attached':'No video yet'}</div></div></div>`;
+      }).join('')||'<p class="muted">No lessons</p>'}</div></div>`).join('');
+  document.querySelectorAll('[data-sel]').forEach(el => el.onclick = () => { const [a,b]=el.dataset.sel.split(':'); M.selectLesson(a,b); });
+  document.querySelectorAll('[data-al]').forEach(el => el.onclick = e => { e.stopPropagation(); M.addLesson(el.dataset.al); });
+  document.querySelectorAll('[data-tog]').forEach(el => el.onclick = () => M.toggleModule(el.dataset.tog));
+
+  const hit = M.findLesson(s.selected.lessonId);
+  const insp = document.getElementById('insp');
+  const pill = document.getElementById('pill');
+  if (!hit) { insp.innerHTML = '<p class="muted">Select a lesson.</p>'; pill.textContent='—'; return; }
+  const v = M.video(hit.lesson.videoId);
+  pill.textContent = M.t(hit.module.title) + ' / ' + M.t(hit.lesson.title);
+  insp.innerHTML = `
+    <div class="field"><label>Title (${s.lang.toUpperCase()})</label>
+      <input id="title" value="${M.t(hit.lesson.title).replaceAll('"','&quot;')}" /></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="pill ${hit.lesson.status==='published'?'ok':'draft'}">${hit.lesson.status}</span>
+      <span class="pill">Drip ${hit.module.drip}d</span></div>
+    ${v ? `<img class="thumb lg" src="${v.thumb}"><div style="display:flex;gap:8px;align-items:center"><strong>${v.title}</strong><span class="muted">${v.duration}</span>
+      <button class="btn btn-danger" style="margin-left:auto" type="button" id="clr">Remove</button></div>`
+      : `<div class="empty" style="width:100%;height:100px;border-radius:12px">Pick a video from the library below</div>`}`;
+  document.getElementById('title').oninput = e => M.updateLessonTitle(e.target.value);
+  const clr = document.getElementById('clr'); if (clr) clr.onclick = () => M.clearVideo();
+  document.getElementById('lib').innerHTML = M.filteredLibrary().map(x => `
+    <button type="button" class="${hit.lesson.videoId===x.id?'on':''}" data-v="${x.id}">
+      <img src="${x.thumb}" alt=""><div class="cap">${x.title}<div class="muted">${x.duration}</div></div></button>`).join('');
+  document.querySelectorAll('[data-v]').forEach(el => el.onclick = () => M.attachVideo(el.dataset.v));
+});
+M.renderAll();
+</script>
+</body>
+</html>

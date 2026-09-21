@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>C · Board — Outline prototypes</title>
+<link rel="stylesheet" href="../shared.css" />
+<style>
+  .layout { grid-template-columns: 1fr 300px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; height:auto; } .wrap{height:auto;} .rail{border-left:0;border-top:1px solid var(--line);} }
+  .ph-inline { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+</style>
+</head>
+<body>
+  <header class="top">
+    <a class="btn btn-ghost" href="../">← All</a>
+    <div><div class="brand">C · Board</div><div class="sub" id="product"></div></div>
+    <div class="grow"></div>
+    <div class="seg" id="mode"><button type="button" data-m="edit" class="on">Edit</button><button type="button" data-m="preview">Preview</button></div>
+    <div class="lang" id="lang"><button type="button" data-l="es">ES</button><button type="button" data-l="en" class="on">EN</button></div>
+    <button class="btn btn-primary" type="button" id="addMod">Add module</button>
+  </header>
+  <p class="note" style="margin:12px 14px 0">Modules as columns. Click a lesson card, then click a library video in the rail to attach.</p>
+  <div class="wrap layout" id="edit">
+    <div style="min-height:0;overflow:auto"><div class="board" id="board"></div></div>
+    <aside class="rail panel" style="box-shadow:none;border:0;border-radius:0">
+      <div class="ph"><h2>Library</h2></div>
+      <div style="padding:10px"><input class="search" id="q" placeholder="Search…" /></div>
+      <div class="lib" id="lib" style="overflow:auto"></div>
+      <div class="ph"><span class="muted" id="hint">Select a lesson card</span></div>
+    </aside>
+  </div>
+  <div id="preview" hidden></div>
+<script src="../shared.js"></script>
+<script>
+const M = window.MB;
+document.getElementById('addMod').onclick = () => M.addModule();
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => M.setMode(b.dataset.m));
+document.querySelectorAll('#lang button').forEach(b => b.onclick = () => M.setLang(b.dataset.l));
+document.getElementById('q').oninput = e => { M.state.libraryQuery = e.target.value; M.renderAll(); };
+
+M.onRender(s => {
+  document.getElementById('product').textContent = s.product;
+  document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === s.mode));
+  document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === s.lang));
+  document.getElementById('edit').hidden = s.mode !== 'edit';
+  const prev = document.getElementById('preview');
+  prev.hidden = s.mode !== 'preview';
+  if (s.mode === 'preview') {
+    prev.innerHTML = `<div class="preview"><header><strong>${s.product}</strong></header>${s.modules.map(m=>`<div style="padding:12px;color:#888;font-size:11px">${M.t(m.title)}</div>`+m.lessons.map(l=>{const v=M.video(l.videoId);return `<div class="item">${v?`<img src="${v.thumb}">`:'<div class="empty">+</div>'}<div>${M.t(l.title)}</div></div>`}).join('')).join('')}</div>`;
+    return;
+  }
+  document.getElementById('board').innerHTML = s.modules.map(m => `
+    <section class="col">
+      <div class="ph-inline"><h3 style="margin:0;flex:1;font-family:var(--font)">${M.t(m.title)}</h3>
+        <span class="pill ${m.status==='published'?'ok':'draft'}">${m.status}</span></div>
+      ${m.lessons.map(l => {
+        const v=M.video(l.videoId); const on=s.selected.lessonId===l.id?'on':'';
+        return `<div class="mcard ${on}" data-sel="${m.id}:${l.id}">
+          ${v?`<img src="${v.thumb}" alt="">`:`<div style="height:110px;display:grid;place-items:center;background:var(--bg2);color:var(--muted)">No video</div>`}
+          <div class="body"><strong>${M.t(l.title)}</strong>
+            <div class="muted" style="font-size:12px">${v?v.duration:'Click, then pick from library →'}</div></div></div>`;
+      }).join('')}
+      <button class="btn btn-ghost" style="width:100%" type="button" data-al="${m.id}">+ Lesson</button>
+    </section>`).join('');
+  document.querySelectorAll('[data-sel]').forEach(el => el.onclick = () => { const [a,b]=el.dataset.sel.split(':'); M.selectLesson(a,b); });
+  document.querySelectorAll('[data-al]').forEach(el => el.onclick = () => M.addLesson(el.dataset.al));
+  const hit = M.findLesson(s.selected.lessonId);
+  document.getElementById('hint').textContent = hit ? `Attach to “${M.t(hit.lesson.title)}”` : 'Select a lesson card';
+  document.getElementById('lib').innerHTML = M.filteredLibrary().map(x => `
+    <button type="button" data-v="${x.id}" class="${hit&&hit.lesson.videoId===x.id?'on':''}">
+      <img src="${x.thumb}" alt=""><div class="cap">${x.title}<div class="muted">${x.duration}</div></div></button>`).join('');
+  document.querySelectorAll('#lib [data-v]').forEach(el => el.onclick = () => M.attachVideo(el.dataset.v));
+});
+M.renderAll();
+</script>
+</body>
+</html>
