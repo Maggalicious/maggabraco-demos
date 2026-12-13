@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Mi suscripción · Demo · Magga Braco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+@font-face { font-family:'Biko'; font-weight:400; font-display:swap; src:url('assets/Biko_Regular.otf') format('opentype'); }
+:root{
+  --ink:#0a0a0a; --surface:#141210; --surface-2:#1e1b17; --sand:#faf8f4; --muted:#a29a8d;
+  --gold:#c9a84c; --gold-hi:#dcbb5e; --copper:#e8a87c; --danger:#e05a4d; --success:#6fbf8e;
+  --gutter:clamp(1rem,4vw,3.75rem); --header:4rem; --pill:999px;
+}
+@media (min-width:640px){ :root{ --header:4.5rem; } }
+*{box-sizing:border-box}
+html{background:var(--ink);color:var(--sand);-webkit-font-smoothing:antialiased}
+body{margin:0;min-height:100dvh;font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:16px;line-height:1.5;color:var(--sand)}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--copper);outline-offset:3px;border-radius:4px}
+.container{width:100%;padding-inline:var(--gutter)}
+
+/* demo switcher */
+.demo-bar{position:relative;z-index:50;background:#1a1508;border-bottom:1px solid rgba(201,168,76,.35);font-size:12px;color:var(--gold-hi)}
+.demo-bar .inner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px var(--gutter)}
+.demo-tag{font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.demo-opts{display:flex;flex-wrap:wrap;gap:6px}
+.demo-opts button{min-height:30px;padding:3px 11px;border-radius:var(--pill);border:1px solid rgba(201,168,76,.45);background:transparent;color:var(--gold-hi);font-size:12px;font-weight:600}
+.demo-opts button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.demo-note{color:var(--muted);font-size:11.5px}
+
+/* header, like the member area */
+.hdr{position:sticky;top:0;z-index:40;background:rgba(10,10,10,.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(250,248,244,.1)}
+.hdr .inner{display:flex;height:var(--header);align-items:center;gap:24px}
+.logo img{display:block;width:110px;height:auto}
+.nav{display:none;align-items:center;gap:4px;font-size:15.5px}
+.nav a{border-bottom:2px solid transparent;padding:8px 12px;font-weight:600;color:var(--muted);text-decoration:none}
+.nav a.on{border-color:var(--gold);color:var(--sand)}
+@media (min-width:640px){ .nav{display:flex} }
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.lang{display:inline-flex;border:1px solid rgba(250,248,244,.2);border-radius:var(--pill);overflow:hidden}
+.lang button{min-height:32px;padding:2px 11px;background:transparent;border:0;color:var(--muted);font-size:12.5px;font-weight:700}
+.lang button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);border:1px solid rgba(201,168,76,.5);color:var(--gold);font-weight:700;font-size:14px}
+
+main{padding-top:1.5rem}
+.title{text-align:center}
+.title h1{margin:0;font-family:'Biko',system-ui,sans-serif;font-weight:400;font-size:2.25rem;line-height:1.1;text-wrap:balance}
+@media (min-width:640px){ .title h1{font-size:3rem} }
+.title .sub{margin:10px auto 0;max-width:34rem;color:var(--muted);font-size:15px;text-wrap:pretty}
+
+.tabs{display:flex;justify-content:center;gap:4px;margin:22px auto 0;padding:4px;width:max-content;max-width:100%;border:1px solid rgba(250,248,244,.12);border-radius:var(--pill);background:var(--surface)}
+.tabs button{min-height:40px;padding:6px 18px;border:0;border-radius:var(--pill);background:transparent;color:var(--muted);font-weight:600;font-size:14.5px}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--ink)}
+
+.wrap{max-width:820px;margin:22px auto 0;display:grid;gap:16px}
+.card{border-radius:12px;border:1px solid rgba(250,248,244,.1);background:var(--surface);padding:22px}
+@media (min-width:640px){ .card{padding:26px} }
+.card h2{margin:0;font-family:'Biko',system-ui,sans-serif;font-weight:400;font-size:1.125rem;color:var(--sand)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.xs{font-size:12px}
+
+.btn{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;border-radius:var(--pill);padding:10px 22px;font-size:14px;font-weight:600;border:1px solid transparent;text-decoration:none;transition:.15s}
+.btn-gold{background:var(--gold);color:var(--ink)}
+.btn-gold:hover{background:var(--gold-hi)}
+.btn-outline{border-color:rgba(250,248,244,.4);color:var(--sand);background:transparent}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.btn-ghost{color:var(--muted);background:transparent;padding-inline:14px}
+.btn-ghost:hover{color:var(--sand);background:rgba(250,248,244,.05)}
+.btn-danger{border-color:rgba(224,90,77,.5);color:var(--danger);background:transparent}
+.btn-danger:hover{background:rgba(224,90,77,.1)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-block{width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+@media (max-width:480px){ .actions .btn{flex:1 1 100%} }
+
+.badge{display:inline-flex;align-items:center;border-radius:var(--pill);border:1px solid rgba(250,248,244,.15);padding:2px 10px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.badge-gold{border-color:rgba(201,168,76,.4);background:rgba(201,168,76,.1);color:var(--gold)}
+.badge-muted{color:var(--muted)}
+.badge-danger{border-color:rgba(224,90,77,.4);background:rgba(224,90,77,.1);color:var(--danger)}
+.badge-copper{border-color:rgba(232,168,124,.45);background:rgba(232,168,124,.1);color:var(--copper)}
+
+.plan-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px}
+.plan-name{margin:6px 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.9rem;font-weight:600;line-height:1.1;text-wrap:balance}
+.plan-offer{margin:2px 0 0;color:var(--muted);font-size:14px}
+.facts{display:grid;grid-template-columns:1fr;gap:12px;margin-top:18px}
+@media (min-width:560px){ .facts{grid-template-columns:repeat(3,1fr)} }
+.fact{border-radius:10px;background:rgba(250,248,244,.03);border:1px solid rgba(250,248,244,.06);padding:12px 14px}
+.fact dt{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fact dd{margin:4px 0 0;font-size:16px;font-weight:600}
+.progress{margin-top:18px}
+.progress .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.progress .row strong{color:var(--sand)}
+.bar{margin-top:8px;height:8px;border-radius:var(--pill);background:rgba(250,248,244,.08);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:var(--pill)}
+.dots{display:flex;gap:6px;margin-top:10px}
+.dots span{flex:1;height:6px;border-radius:var(--pill);background:rgba(250,248,244,.1)}
+.dots span.paid{background:var(--gold)}
+.dots span.fail{background:var(--danger)}
+
+.banner{border-radius:12px;border:1px solid rgba(224,90,77,.5);background:rgba(224,90,77,.1);padding:16px 18px;display:grid;gap:12px}
+.banner h2{margin:0;font-size:16px;font-family:'Hanken Grotesk',sans-serif;font-weight:700;color:#f3a59d}
+.banner p{margin:0;font-size:14px;text-wrap:pretty}
+.notice{border-radius:12px;border:1px solid rgba(232,168,124,.45);background:rgba(232,168,124,.08);padding:14px 16px;font-size:14px}
+.notice strong{color:var(--copper)}
+.ok{border-radius:12px;border:1px solid rgba(111,191,142,.45);background:rgba(111,191,142,.08);padding:14px 16px;font-size:14px}
+
+.hist{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+.hist th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 10px 8px 0;border-bottom:1px solid rgba(250,248,244,.1)}
+.hist td{padding:12px 10px 12px 0;border-bottom:1px solid rgba(250,248,244,.06);vertical-align:middle}
+.hist td.amt{white-space:nowrap;font-weight:600}
+.hist a{color:var(--gold);text-decoration:none;font-weight:600;white-space:nowrap}
+.hist a:hover{color:var(--gold-hi)}
+.st{font-size:12.5px;font-weight:600}
+.st.paid{color:var(--success)} .st.fail{color:var(--danger)} .st.ref{color:var(--muted)}
+@media (max-width:520px){
+  .hist thead{display:none}
+  .hist, .hist tbody, .hist tr, .hist td{display:block}
+  .hist tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid rgba(250,248,244,.06)}
+  .hist td{padding:0;border:0}
+  .hist td.desc{grid-column:1;color:var(--muted);font-size:13px}
+  .hist td.amt{grid-column:2;grid-row:1}
+  .hist td.stc{grid-column:1}
+  .hist td.dl{grid-column:2;grid-row:2 / span 2;text-align:right}
+}
+
+.cardinfo{display:flex;align-items:center;gap:12px;margin-top:14px}
+.cardicon{width:46px;height:32px;border-radius:6px;border:1px solid rgba(250,248,244,.2);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--sand);background:var(--surface-2)}
+
+/* flows */
+.flow{display:grid;gap:16px}
+.steps{display:flex;justify-content:center;gap:8px;font-size:12px;color:var(--muted)}
+.steps span{display:inline-flex;align-items:center;gap:6px}
+.steps b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(250,248,244,.2);font-size:11px}
+.steps .cur b{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.steps .cur{color:var(--sand)}
+.flow h2.center,.center{text-align:center}
+.flow h2{font-size:1.35rem;text-align:center;text-wrap:balance}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid rgba(250,248,244,.14);cursor:pointer}
+.opt:has(input:checked){border-color:var(--gold);background:rgba(201,168,76,.08)}
+.opt input{accent-color:var(--gold);width:18px;height:18px}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.months label{display:grid;place-items:center;gap:2px;min-height:84px;border-radius:12px;border:1px solid rgba(250,248,244,.14);cursor:pointer;text-align:center;padding:10px}
+.months label b{font-family:'Cormorant Garamond',Georgia,serif;font-size:2rem;line-height:1}
+.months label span{font-size:13px;color:var(--muted)}
+.months label:has(input:checked){border-color:var(--gold);background:rgba(201,168,76,.08)}
+.months input{position:absolute;opacity:0;pointer-events:none}
+textarea{width:100%;min-height:80px;border-radius:8px;border:1px solid rgba(250,248,244,.2);background:var(--surface);color:var(--sand);padding:10px 12px;font:inherit}
+.flow-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
+@media (max-width:480px){ .flow-actions .btn{flex:1 1 100%} }
+.back{background:none;border:0;color:var(--muted);font-weight:600;font-size:14px;padding:8px}
+.back:hover{color:var(--sand)}
+.big-date{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.8rem;color:var(--gold);text-align:center;margin:4px 0}
+
+.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.7);display:grid;place-items:end center;padding:0}
+@media (min-width:640px){ .modal-bg{place-items:center;padding:20px} }
+.modal{width:100%;max-width:460px;background:var(--surface-2);border:1px solid rgba(250,248,244,.12);border-radius:16px 16px 0 0;padding:22px}
+@media (min-width:640px){ .modal{border-radius:16px} }
+.modal h2{margin:0 0 6px;font-family:'Biko',system-ui,sans-serif;font-weight:400;font-size:1.25rem;text-align:center}
+.fake-field{border:1px solid rgba(250,248,244,.2);border-radius:8px;background:var(--surface);padding:12px;color:var(--muted);font-size:14px;margin-top:10px}
+.fake-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+footer{margin-top:64px;border-top:1px solid rgba(250,248,244,.1);padding:28px 0}
+footer .inner{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--muted)}
+footer a{color:var(--gold)}
+@media (min-width:640px){ footer .inner{flex-direction:row;justify-content:space-between;align-items:center} }
+.bottom-nav{position:fixed;inset-inline:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(10,10,10,.96);border-top:1px solid rgba(250,248,244,.1);padding-bottom:env(safe-area-inset-bottom)}
+.bottom-nav span{display:grid;place-items:center;height:56px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.bottom-nav span.on{color:var(--gold)}
+@media (min-width:640px){ .bottom-nav{display:none} }
+body{padding-bottom:0}
+@media (max-width:639px){ body{padding-bottom:calc(4rem + env(safe-area-inset-bottom))} }
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="demo-bar" role="region" aria-label="Demo">
+  <div class="inner">
+    <span class="demo-tag" id="demoTag">DEMO</span>
+    <div class="demo-opts" id="demoOpts"></div>
+    <span class="demo-note" id="demoNote"></span>
+  </div>
+</div>
+
+<header class="hdr">
+  <div class="container inner">
+    <a class="logo" href="#"><img src="assets/logo-white.png" alt="Magga Braco — Move Love Inspire" width="519" height="228" /></a>
+    <nav class="nav" aria-label="Navegación de miembros">
+      <a href="#" data-t="nav_library"></a>
+      <a href="#" data-t="nav_programs"></a>
+      <a href="#" class="on" data-t="nav_account"></a>
+    </nav>
+    <div class="hdr-right">
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="es">ES</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <div class="avatar" aria-hidden="true">L</div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="title">
+    <h1 data-t="nav_account"></h1>
+    <p class="sub" data-t="account_sub"></p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="account"></button>
+    <button type="button" role="tab" data-tab="sub"></button>
+  </div>
+  <div id="view" class="wrap"></div>
+</main>
+
+<footer>
+  <div class="container inner">
+    <a href="https://www.maggabraco.com"><span data-t="footer_site"></span> ↗</a>
+    <p><span data-t="footer_support"></span> <a href="mailto:support@maggabraco.com">support@maggabraco.com</a></p>
+  </div>
+</footer>
+<nav class="bottom-nav" aria-hidden="true">
+  <span data-t="nav_library"></span><span data-t="nav_programs"></span><span class="on" data-t="nav_account"></span>
+</nav>
+<div id="modalRoot"></div>
+<script>
+(function(){
+const T = {
+es: {
+  demo:'DEMO', demo_note:'Datos de ejemplo, nada es real',
+  s_monthly:'Mensual normal', s_plan:'Plan de pagos', s_failed:'Pago fallido', s_paused:'En pausa',
+  nav_library:'Mi biblioteca', nav_programs:'Mis programas', nav_account:'Mi cuenta',
+  account_sub:'Tus datos, tus programas y tus pagos.',
+  tab_account:'Mi cuenta', tab_sub:'Mi suscripción',
+  footer_site:'Ir al sitio', footer_support:'¿Necesitas ayuda? Escríbenos a',
+  plan_label:'Tu plan', price:'Precio', next_charge:'Próximo cobro', card:'Tarjeta', per_month:'/mes',
+  status_active:'Activa', status_pastdue:'Pago pendiente', status_paused:'En pausa', status_cancel:'Se cancela',
+  plan_monthly:'ExpresArte · Fuego', plan_monthly_offer:'Membresía mensual', price_monthly:'$30/mes',
+  plan_pp:'Baila y Sana', plan_pp_offer:'Plan de pagos · 7 pagos de $150', price_pp:'$150/mes',
+  progress:'{paid} de {total} pagos', remaining:'Quedan {n} pagos',
+  update_card:'Actualizar tarjeta', pause:'Pausar', cancel:'Cancelar', write_us:'Escríbenos', resume_now:'Reanudar ahora',
+  pp_note:'Los planes de pagos no se cancelan desde aquí. Si necesitas cambiar algo, escríbenos y te ayudamos.',
+  hist_title:'Historial de pagos', h_date:'Fecha', h_desc:'Concepto', h_amount:'Importe', h_invoice:'Factura',
+  paid:'Pagado', failed:'Fallido', download:'Descargar', invoice_word:'Factura',
+  card_title:'Método de pago', card_line:'Visa terminada en 2518', card_exp:'Vence 08/2028',
+  fail_title:'No pudimos cobrar tu pago',
+  fail_text:'Volveremos a intentarlo hasta 5 veces durante unos 14 días. Mientras tanto, tu acceso sigue activo. Si actualizas tu tarjeta, lo intentamos de nuevo enseguida.',
+  fail_attempts:'Intento {n} de 5 · próximo intento: {date}',
+  paused_title:'Tu suscripción está en pausa', paused_text:'No se te cobrará durante la pausa. Se reanuda automáticamente el {date}.',
+  cancel_sched:'Cancelación programada', cancel_sched_text:'Tu suscripción se cancela al final del periodo pagado. Mantienes tu acceso hasta el {date}.',
+  undo_cancel:'Deshacer cancelación',
+  pause_title:'Pausar suscripción', pause_q:'¿Por cuánto tiempo quieres pausarla?',
+  m1:'1 mes', m2:'2 meses', m3:'3 meses', month:'mes', months:'meses',
+  continue:'Continuar', back:'← Volver', confirm_pause:'Confirmar pausa',
+  pause_confirm_title:'Confirma la pausa',
+  pause_confirm_text:'No se te cobrará nada durante la pausa ({months}). Tu suscripción se reanuda automáticamente el:',
+  pause_done_title:'Listo, tu suscripción está en pausa',
+  step:'Paso {n} de 3',
+  cancel_title:'Cancelar suscripción', reason_q:'¿Nos cuentas por qué quieres cancelar?',
+  r_price:'Es demasiado caro para mí', r_time:'No tengo tiempo ahora', r_done:'Ya conseguí lo que buscaba', r_tech:'Tuve problemas técnicos', r_other:'Otro motivo',
+  other_ph:'Cuéntanos un poco más (opcional)',
+  keep:'Mantener mi suscripción',
+  offer_title:'¿Prefieres pausarla?', offer_text:'En vez de cancelar, puedes pausar tu suscripción de 1 a 3 meses. No pagas nada mientras tanto y tu progreso te espera.',
+  pause_instead:'Pausar en su lugar', continue_cancel:'Continuar con la cancelación',
+  confirm_title:'Confirma la cancelación',
+  confirm_text:'Tu suscripción se cancela al final del periodo pagado. Mantienes tu acceso hasta el:',
+  confirm_cancel:'Sí, cancelar',
+  cancel_done_title:'Tu cancelación quedó programada',
+  modal_card_title:'Actualizar tarjeta', modal_card_text:'En la plataforma real, este botón abre el portal seguro de Stripe para cambiar tu tarjeta.',
+  modal_card_save:'Guardar tarjeta (demo)', card_updated:'Tarjeta actualizada (demo). Volveremos a intentar el cobro.',
+  modal_invoice_title:'Factura de ejemplo', modal_invoice_text:'En la plataforma real se descarga el PDF de la factura.',
+  close:'Cerrar', download_demo:'Descargar ejemplo',
+  acc_profile:'Perfil', acc_name:'Nombre', acc_email:'Correo', acc_demo_name:'Lucía (ejemplo)',
+  acc_programs:'Tus programas', acc_programs_text:'Aquí se ven tus programas y compras, igual que hoy.',
+  resumes_on:'Se reanuda el', access_until:'Acceso hasta'
+},
+en: {
+  demo:'DEMO', demo_note:'Example data, nothing is real',
+  s_monthly:'Normal monthly', s_plan:'Payment plan', s_failed:'Payment failed', s_paused:'Paused',
+  nav_library:'My library', nav_programs:'My programs', nav_account:'My account',
+  account_sub:'Your details, your programs and your payments.',
+  tab_account:'My account', tab_sub:'My subscription',
+  footer_site:'Go to the site', footer_support:'Need help? Write to us at',
+  plan_label:'Your plan', price:'Price', next_charge:'Next charge', card:'Card', per_month:'/month',
+  status_active:'Active', status_pastdue:'Payment pending', status_paused:'Paused', status_cancel:'Cancels',
+  plan_monthly:'ExpresArte · Fire', plan_monthly_offer:'Monthly membership', price_monthly:'$30/month',
+  plan_pp:'Dance & Heal', plan_pp_offer:'Payment plan · 7 payments of $150', price_pp:'$150/month',
+  progress:'{paid} of {total} payments', remaining:'{n} payments left',
+  update_card:'Update card', pause:'Pause', cancel:'Cancel', write_us:'Write to us', resume_now:'Resume now',
+  pp_note:'Payment plans can\'t be canceled from here. If you need to change anything, write to us and we\'ll help.',
+  hist_title:'Payment history', h_date:'Date', h_desc:'Description', h_amount:'Amount', h_invoice:'Invoice',
+  paid:'Paid', failed:'Failed', download:'Download', invoice_word:'Invoice',
+  card_title:'Payment method', card_line:'Visa ending in 2518', card_exp:'Expires 08/2028',
+  fail_title:'We couldn\'t charge your payment',
+  fail_text:'We\'ll try again up to 5 times over about 14 days. Meanwhile, your access stays active. If you update your card, we\'ll try again right away.',
+  fail_attempts:'Attempt {n} of 5 · next attempt: {date}',
+  paused_title:'Your subscription is paused', paused_text:'You won\'t be charged during the pause. It resumes automatically on {date}.',
+  cancel_sched:'Cancellation scheduled', cancel_sched_text:'Your subscription cancels at the end of the paid period. You keep access until {date}.',
+  undo_cancel:'Undo cancellation',
+  pause_title:'Pause subscription', pause_q:'How long would you like to pause it?',
+  m1:'1 month', m2:'2 months', m3:'3 months', month:'month', months:'months',
+  continue:'Continue', back:'← Back', confirm_pause:'Confirm pause',
+  pause_confirm_title:'Confirm the pause',
+  pause_confirm_text:'You won\'t be charged anything during the pause ({months}). Your subscription resumes automatically on:',
+  pause_done_title:'Done, your subscription is paused',
+  step:'Step {n} of 3',
+  cancel_title:'Cancel subscription', reason_q:'Would you tell us why you want to cancel?',
+  r_price:'It\'s too expensive for me', r_time:'I don\'t have time right now', r_done:'I already got what I was looking for', r_tech:'I had technical problems', r_other:'Another reason',
+  other_ph:'Tell us a bit more (optional)',
+  keep:'Keep my subscription',
+  offer_title:'Would you rather pause it?', offer_text:'Instead of canceling, you can pause your subscription for 1 to 3 months. You pay nothing meanwhile and your progress waits for you.',
+  pause_instead:'Pause instead', continue_cancel:'Continue with cancellation',
+  confirm_title:'Confirm cancellation',
+  confirm_text:'Your subscription cancels at the end of the paid period. You keep access until:',
+  confirm_cancel:'Yes, cancel',
+  cancel_done_title:'Your cancellation is scheduled',
+  modal_card_title:'Update card', modal_card_text:'On the real platform, this button opens Stripe\'s secure portal to change your card.',
+  modal_card_save:'Save card (demo)', card_updated:'Card updated (demo). We\'ll try the charge again.',
+  modal_invoice_title:'Example invoice', modal_invoice_text:'On the real platform, the invoice PDF is downloaded.',
+  close:'Close', download_demo:'Download example',
+  acc_profile:'Profile', acc_name:'Name', acc_email:'Email', acc_demo_name:'Lucía (example)',
+  acc_programs:'Your programs', acc_programs_text:'Your programs and purchases appear here, just like today.',
+  resumes_on:'Resumes on', access_until:'Access until'
+}};
+
+const qs = new URLSearchParams(location.search);
+let lang = qs.get('lang') === 'en' ? 'en' : 'es';
+let state = ['monthly','plan','failed','paused'].includes(qs.get('state')) ? qs.get('state') : 'monthly';
+let tab = 'sub';
+let flow = null; // {type:'pause', step:1|2, months} | {type:'cancel', step:1|2|3, reason}
+let cancelScheduled = false;
+let pauseMonths = 2;
+let cardUpdated = false;
+
+const t = (k, vars) => { let s = (T[lang][k] ?? k); if (vars) for (const [a,b] of Object.entries(vars)) s = s.replaceAll('{'+a+'}', b); return s; };
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDate = (d) => new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'es', { day:'numeric', month:'long', year:'numeric' }).format(d);
+const addMonths = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
+const D = (s) => new Date(s + 'T12:00:00');
+
+const DATA = {
+  monthly: { kind:'monthly', next: D('2026-12-16'), periodEnd: D('2026-12-16'),
+    hist: [['2026-11-16',30,'paid'],['2026-10-16',30,'paid'],['2026-09-16',30,'paid'],['2026-08-16',30,'paid'],['2026-07-21',30,'paid']] },
+  plan: { kind:'plan', next: D('2027-01-07'), paid:4, total:7,
+    hist: [['2026-11-07',150,'paid'],['2026-10-07',150,'paid'],['2026-09-07',150,'paid'],['2026-08-07',150,'paid']] },
+  failed: { kind:'monthly', failed:true, next: D('2026-12-15'), attempts:2,
+    hist: [['2026-12-07',30,'failed'],['2026-12-11',30,'failed'],['2026-11-07',30,'paid'],['2026-10-07',30,'paid'],['2026-09-07',30,'paid']] },
+  paused: { kind:'monthly', paused:true, resumes: D('2027-02-13'),
+    hist: [['2026-11-13',30,'paid'],['2026-10-13',30,'paid'],['2026-09-13',30,'paid']] },
+};
+
+function syncUrl(){
+  const p = new URLSearchParams();
+  if (lang === 'en') p.set('lang','en');
+  if (state !== 'monthly') p.set('state', state);
+  const q = p.toString();
+  history.replaceState(null, '', location.pathname + (q ? '?' + q : ''));
+}
+
+function renderChrome(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  document.getElementById('demoTag').textContent = t('demo');
+  document.getElementById('demoNote').textContent = t('demo_note');
+  document.getElementById('demoOpts').innerHTML = ['monthly','plan','failed','paused'].map(s =>
+    '<button type="button" data-state="'+s+'" aria-pressed="'+(s===state)+'">'+esc(t('s_'+s))+'</button>').join('');
+  const tabs = document.querySelectorAll('.tabs button');
+  tabs[0].textContent = t('tab_account'); tabs[1].textContent = t('tab_sub');
+  tabs[0].setAttribute('aria-selected', tab === 'account'); tabs[1].setAttribute('aria-selected', tab === 'sub');
+  document.title = t('tab_sub') + ' · Demo · Magga Braco';
+}
+
+function badge(d){
+  if (cancelScheduled) return '<span class="badge badge-muted">'+esc(t('status_cancel'))+'</span>';
+  if (d.failed) return '<span class="badge badge-danger">'+esc(t('status_pastdue'))+'</span>';
+  if (d.paused) return '<span class="badge badge-copper">'+esc(t('status_paused'))+'</span>';
+  return '<span class="badge badge-gold">'+esc(t('status_active'))+'</span>';
+}
+
+function planCard(d){
+  const pp = d.kind === 'plan';
+  let facts = '<dl class="facts">'
+    + '<div class="fact"><dt>'+esc(t('price'))+'</dt><dd>'+esc(t(pp?'price_pp':'price_monthly'))+'</dd></div>'
+    + '<div class="fact"><dt>'+esc(d.paused ? t('resumes_on') : t('next_charge'))+'</dt><dd>'+esc(d.paused ? fmtDate(d.resumes) : (cancelScheduled ? '—' : fmtDate(d.next)))+'</dd></div>'
+    + '<div class="fact"><dt>'+esc(t('card'))+'</dt><dd>Visa •••• 2518</dd></div>'
+    + '</dl>';
+  let progress = '';
+  if (pp) {
+    progress = '<div class="progress"><div class="row"><strong>'+esc(t('progress',{paid:d.paid,total:d.total}))+'</strong><span>'+esc(t('remaining',{n:d.total-d.paid}))+'</span></div>'
+      + '<div class="dots">' + Array.from({length:d.total}, (_,i) => '<span class="'+(i<d.paid?'paid':'')+'"></span>').join('') + '</div></div>';
+  }
+  let actions = '';
+  if (pp) {
+    actions = '<div class="actions"><button class="btn btn-gold" data-act="card">'+esc(t('update_card'))+'</button>'
+      + '<a class="btn btn-outline" href="mailto:support@maggabraco.com?subject='+encodeURIComponent(lang==='en'?'My payment plan':'Mi plan de pagos')+'">'+esc(t('write_us'))+'</a></div>'
+      + '<p class="small muted" style="margin:12px 0 0">'+esc(t('pp_note'))+'</p>';
+  } else if (d.paused) {
+    actions = '<div class="actions"><button class="btn btn-gold" data-act="resume">'+esc(t('resume_now'))+'</button>'
+      + '<button class="btn btn-outline" data-act="card">'+esc(t('update_card'))+'</button>'
+      + '<button class="btn btn-danger" data-act="cancel">'+esc(t('cancel'))+'</button></div>';
+  } else if (cancelScheduled) {
+    actions = '<div class="actions"><button class="btn btn-outline" data-act="undo">'+esc(t('undo_cancel'))+'</button>'
+      + '<button class="btn btn-ghost" data-act="card">'+esc(t('update_card'))+'</button></div>';
+  } else {
+    actions = '<div class="actions"><button class="btn btn-gold" data-act="card">'+esc(t('update_card'))+'</button>'
+      + '<button class="btn btn-outline" data-act="pause">'+esc(t('pause'))+'</button>'
+      + '<button class="btn btn-danger" data-act="cancel">'+esc(t('cancel'))+'</button></div>';
+  }
+  return '<section class="card"><div class="plan-head"><div><span class="xs muted" style="letter-spacing:.06em;text-transform:uppercase;font-weight:600">'+esc(t('plan_label'))+'</span>'
+    + '<p class="plan-name">'+esc(t(pp?'plan_pp':'plan_monthly'))+'</p><p class="plan-offer">'+esc(t(pp?'plan_pp_offer':'plan_monthly_offer'))+'</p></div>'
+    + badge(d) + '</div>' + facts + progress + actions + '</section>';
+}
+
+function historyCard(d){
+  const pp = d.kind === 'plan';
+  const rows = d.hist.map((h,i) => {
+    const desc = pp ? t('plan_pp') + ' · ' + t('plan_pp_offer').split(' · ')[1] : t('plan_monthly');
+    return '<tr><td>'+esc(fmtDate(D(h[0])))+'</td><td class="desc">'+esc(desc)+'</td><td class="amt">$'+h[1]+'</td>'
+      + '<td class="stc"><span class="st '+h[2]+'">'+esc(t(h[2]))+'</span></td>'
+      + '<td class="dl">'+(h[2]==='paid' ? '<a href="#" data-act="invoice" data-n="'+(d.hist.length-i)+'">'+esc(t('download'))+'</a>' : '<span class="muted">—</span>')+'</td></tr>';
+  }).join('');
+  return '<section class="card"><h2>'+esc(t('hist_title'))+'</h2><table class="hist"><thead><tr><th>'+esc(t('h_date'))+'</th><th>'+esc(t('h_desc'))+'</th><th>'+esc(t('h_amount'))+'</th><th></th><th>'+esc(t('h_invoice'))+'</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
+}
+
+function stepsBar(n, total){
+  return '<div class="steps">' + Array.from({length:total}, (_,i) => '<span class="'+(i+1===n?'cur':'')+'"><b>'+(i+1)+'</b></span>' + (i<total-1?'<span>—</span>':'')).join('') + '<span style="margin-left:6px">'+esc(t('step',{n}))+'</span></div>';
+}
+
+function pauseFlow(){
+  const d = DATA[state];
+  const base = d.paused ? d.resumes : (d.next || D('2026-12-16'));
+  if (flow.step === 1) {
+    return '<section class="card flow"><h2>'+esc(t('pause_title'))+'</h2><p class="center muted" style="margin:0">'+esc(t('pause_q'))+'</p>'
+      + '<div class="months">' + [1,2,3].map(n => '<label><input type="radio" name="months" value="'+n+'" '+(flow.months===n?'checked':'')+'><b>'+n+'</b><span>'+esc(t(n===1?'month':'months'))+'</span></label>').join('') + '</div>'
+      + '<div class="flow-actions"><button class="btn btn-ghost" data-act="exit">'+esc(t('back'))+'</button><button class="btn btn-gold" data-act="pause-next">'+esc(t('continue'))+'</button></div></section>';
+  }
+  const resume = addMonths(base, flow.months);
+  const mlabel = flow.months + ' ' + t(flow.months===1?'month':'months');
+  return '<section class="card flow"><h2>'+esc(t('pause_confirm_title'))+'</h2>'
+    + '<p class="center" style="margin:0;text-wrap:pretty">'+esc(t('pause_confirm_text',{months:mlabel}))+'</p>'
+    + '<p class="big-date">'+esc(fmtDate(resume))+'</p>'
+    + '<div class="flow-actions"><button class="btn btn-ghost" data-act="pause-back">'+esc(t('back'))+'</button><button class="btn btn-gold" data-act="pause-confirm">'+esc(t('confirm_pause'))+'</button></div></section>';
+}
+
+function cancelFlow(){
+  const d = DATA[state];
+  const end = d.paused ? d.resumes : (d.periodEnd || d.next || D('2026-12-16'));
+  if (flow.step === 1) {
+    const rs = ['r_price','r_time','r_done','r_tech','r_other'];
+    return '<section class="card flow">' + stepsBar(1,3) + '<h2>'+esc(t('cancel_title'))+'</h2><p class="center muted" style="margin:0">'+esc(t('reason_q'))+'</p>'
+      + '<div class="opts">' + rs.map(r => '<label class="opt"><input type="radio" name="reason" value="'+r+'" '+(flow.reason===r?'checked':'')+'><span>'+esc(t(r))+'</span></label>').join('') + '</div>'
+      + '<textarea id="otherText" class="'+(flow.reason==='r_other'?'':'hidden')+'" placeholder="'+esc(t('other_ph'))+'"></textarea>'
+      + '<div class="flow-actions"><button class="btn btn-gold" data-act="exit">'+esc(t('keep'))+'</button><button class="btn btn-outline" data-act="cancel-next" '+(flow.reason?'':'disabled')+'>'+esc(t('continue'))+'</button></div></section>';
+  }
+  if (flow.step === 2) {
+    return '<section class="card flow">' + stepsBar(2,3) + '<h2>'+esc(t('offer_title'))+'</h2><p class="center" style="margin:0;text-wrap:pretty">'+esc(t('offer_text'))+'</p>'
+      + '<div class="flow-actions"><button class="btn btn-gold" data-act="pause">'+esc(t('pause_instead'))+'</button><button class="btn btn-outline" data-act="cancel-next">'+esc(t('continue_cancel'))+'</button></div>'
+      + '<div class="center"><button class="back" data-act="cancel-back">'+esc(t('back'))+'</button></div></section>';
+  }
+  return '<section class="card flow">' + stepsBar(3,3) + '<h2>'+esc(t('confirm_title'))+'</h2><p class="center" style="margin:0;text-wrap:pretty">'+esc(t('confirm_text'))+'</p>'
+    + '<p class="big-date">'+esc(fmtDate(end))+'</p>'
+    + '<div class="flow-actions"><button class="btn btn-gold" data-act="exit">'+esc(t('keep'))+'</button><button class="btn btn-danger" data-act="cancel-confirm">'+esc(t('confirm_cancel'))+'</button></div>'
+    + '<div class="center"><button class="back" data-act="cancel-back">'+esc(t('back'))+'</button></div></section>';
+}
+
+function accountTab(){
+  return '<section class="card"><h2>'+esc(t('acc_profile'))+'</h2><dl class="facts"><div class="fact"><dt>'+esc(t('acc_name'))+'</dt><dd>'+esc(t('acc_demo_name'))+'</dd></div><div class="fact"><dt>'+esc(t('acc_email'))+'</dt><dd>ejemplo@demo.test</dd></div></dl></section>'
+    + '<section class="card"><h2>'+esc(t('acc_programs'))+'</h2><p class="small muted">'+esc(t('acc_programs_text'))+'</p></section>';
+}
+
+function render(){
+  renderChrome(); syncUrl();
+  const v = document.getElementById('view');
+  if (tab === 'account') { v.innerHTML = accountTab(); return; }
+  if (flow) { v.innerHTML = flow.type === 'pause' ? pauseFlow() : cancelFlow(); window.scrollTo({top:0}); return; }
+  const d = DATA[state];
+  let html = '';
+  if (d.failed) {
+    html += '<div class="banner" role="alert"><h2>'+esc(t('fail_title'))+'</h2><p>'+esc(t('fail_text'))+'</p>'
+      + '<p class="xs muted">'+esc(t('fail_attempts',{n:d.attempts,date:fmtDate(d.next)}))+'</p>'
+      + (cardUpdated ? '<div class="ok">'+esc(t('card_updated'))+'</div>' : '<div><button class="btn btn-gold" data-act="card">'+esc(t('update_card'))+'</button></div>') + '</div>';
+  }
+  if (d.paused) html += '<div class="notice"><strong>'+esc(t('paused_title'))+'.</strong> '+esc(t('paused_text',{date:fmtDate(d.resumes)}))+'</div>';
+  if (cancelScheduled) {
+    const end = d.paused ? d.resumes : (d.periodEnd || d.next);
+    html += '<div class="notice"><strong>'+esc(t('cancel_sched'))+'.</strong> '+esc(t('cancel_sched_text',{date:fmtDate(end)}))+'</div>';
+  }
+  html += planCard(d) + historyCard(d);
+  v.innerHTML = html;
+}
+
+function modal(title, body, actions){
+  document.getElementById('modalRoot').innerHTML = '<div class="modal-bg" data-act="close-modal"><div class="modal" role="dialog" aria-modal="true"><h2>'+esc(title)+'</h2>'+body
+    + '<div class="flow-actions" style="margin-top:16px">'+actions+'<button class="btn btn-ghost" data-act="close-modal">'+esc(t('close'))+'</button></div></div></div>';
+}
+
+document.addEventListener('click', (e) => {
+  const langBtn = e.target.closest('[data-lang]');
+  if (langBtn) { lang = langBtn.dataset.lang; render(); return; }
+  const stBtn = e.target.closest('[data-state]');
+  if (stBtn) { state = stBtn.dataset.state; flow = null; cancelScheduled = false; cardUpdated = false; tab = 'sub'; render(); return; }
+  const tabBtn = e.target.closest('[data-tab]');
+  if (tabBtn) { tab = tabBtn.dataset.tab; flow = null; render(); return; }
+  const a = e.target.closest('[data-act]');
+  if (!a) return;
+  e.preventDefault();
+  const act = a.dataset.act;
+  if (act === 'card') modal(t('modal_card_title'), '<p class="center small muted" style="margin:0">'+esc(t('modal_card_text'))+'</p><div class="fake-field">•••• •••• •••• 2518</div><div class="fake-row"><div class="fake-field">MM / YY</div><div class="fake-field">CVC</div></div>', '<button class="btn btn-gold" data-act="card-save">'+esc(t('modal_card_save'))+'</button>');
+  else if (act === 'card-save') { cardUpdated = true; document.getElementById('modalRoot').innerHTML=''; render(); }
+  else if (act === 'close-modal') { if (e.target.closest('.modal') && !e.target.closest('button[data-act=close-modal]')) return; document.getElementById('modalRoot').innerHTML=''; }
+  else if (act === 'invoice') modal(t('modal_invoice_title'), '<p class="center small muted" style="margin:0">'+esc(t('modal_invoice_text'))+'</p>', '<a class="btn btn-gold" download="factura-demo.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent('DEMO - '+t('invoice_word')+' #'+a.dataset.n+' - Magga Braco')+'">'+esc(t('download_demo'))+'</a>');
+  else if (act === 'pause') { flow = { type:'pause', step:1, months:2 }; render(); }
+  else if (act === 'pause-next') { flow.step = 2; render(); }
+  else if (act === 'pause-back') { flow.step = 1; render(); }
+  else if (act === 'pause-confirm') {
+    const d = DATA[state]; const base = d.paused ? d.resumes : (d.next || D('2026-12-16'));
+    DATA.paused = { kind:'monthly', paused:true, resumes: addMonths(base, flow.months), hist: DATA[state].hist.filter(h=>h[2]==='paid') };
+    state = 'paused'; flow = null; cancelScheduled = false; render();
+  }
+  else if (act === 'resume') { state = 'monthly'; render(); }
+  else if (act === 'cancel') { flow = { type:'cancel', step:1, reason:null }; render(); }
+  else if (act === 'cancel-next') { flow.step++; render(); }
+  else if (act === 'cancel-back') { flow.step--; render(); }
+  else if (act === 'cancel-confirm') { cancelScheduled = true; flow = null; render(); }
+  else if (act === 'undo') { cancelScheduled = false; render(); }
+  else if (act === 'exit') { flow = null; render(); }
+});
+document.addEventListener('change', (e) => {
+  if (!flow) return;
+  if (e.target.name === 'months') flow.months = Number(e.target.value);
+  if (e.target.name === 'reason') { flow.reason = e.target.value; const btn = document.querySelector('[data-act=cancel-next]'); if (btn) btn.disabled = false; const o = document.getElementById('otherText'); if (o) o.classList.toggle('hidden', flow.reason !== 'r_other'); }
+});
+render();
+})();
+</script>
+</body>
+</html>
